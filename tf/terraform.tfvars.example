@@ -1,0 +1,41 @@
+# 复制成 terraform.tfvars 再改（文件名必须是 terraform.tfvars，Terraform 会自动读取）：
+#   Copy-Item terraform.tfvars.example terraform.tfvars
+#
+# terraform.tfvars 里有密钥和密码，已经在 .gitignore 里排除，不要提交到 Git。
+
+# UCloud API 密钥。不想写在文件里，可以删掉这两行，
+# 改用环境变量 UCLOUD_PUBLIC_KEY / UCLOUD_PRIVATE_KEY。
+public_key  = "你的 PublicKey"
+private_key = "你的 PrivateKey"
+
+cluster_name = "ai-infra-lab"
+region       = "cn-bj2"
+
+# 3090 只有 cn-bj2-02 这个可用区有。换可用区时，下面的 gpu_image_id 也要跟着换。
+zone = "cn-bj2-02"
+
+# 2026-12-07 查到 cn-bj2 可选 1.36.5、1.34.5、1.32.8。以最新查询为准：
+#   ucloud uk8s version list --region cn-bj2
+k8s_version = "1.36.5"
+
+# 三个 Master 和 GPU 节点的登录密码。一定要改成你自己的：
+# 8 到 30 位，同时包含大写字母、小写字母和数字
+node_password = "ChangeMe_2026lab"
+
+# 2026-12-07 查到 cn-bj2 能买到的 GPU 只有 3090（24 GB 显存）、T4S（16 GB）、2080Ti（11 GB）。
+gpu_type = "3090"
+
+# cn-bj2-02 的 Ubuntu 24.04 GPU 镜像，自带 NVIDIA 驱动 595.71.05 和 CUDA 13.2。
+# 每个可用区的镜像 ID 不一样，查法：
+#   ucloud uk8s image list --region cn-bj2 --zone cn-bj2-02
+gpu_image_id = "uimage-1y7ucgm3qq06"
+
+# 3090 单卡固定是 16 核，内存只能选 32 或 64 GB。其他组合查法：
+#   ucloud api --Action GetUK8SAvailableInstanceTypes --Region cn-bj2 --ProjectId org-j41zws
+gpu_per_node            = 1
+gpu_node_cpu            = 16
+gpu_node_memory         = 32768
+gpu_node_boot_disk_size = 100
+
+# 按小时付费，不用时 terraform destroy 回收
+charge_type = "dynamic"

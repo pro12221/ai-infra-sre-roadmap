@@ -1,0 +1,19 @@
+# Terraform 的本地状态和插件目录，含密码等敏感内容，不提交
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.log
+
+# 真正的变量文件里有密码；只提交示例
+*.tfvars
+!terraform.tfvars.example
+
+# 本地覆盖配置
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# 从集群导出的 kubeconfig
+kubeconfig*

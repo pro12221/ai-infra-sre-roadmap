@@ -1,0 +1,123 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.21.0
+  name: gpunodepolicies.ops.aiinfra.sre
+spec:
+  group: ops.aiinfra.sre
+  names:
+    kind: GPUNodePolicy
+    listKind: GPUNodePolicyList
+    plural: gpunodepolicies
+    shortNames:
+    - gpunp
+    singular: gpunodepolicy
+  scope: Cluster
+  versions:
+  - name: v1
+    schema:
+      openAPIV3Schema:
+        description: |-
+          GPUNodePolicy is the Schema for the gpunodepolicies API.
+
+          One policy adds labels and taints to the nodes selected by spec.nodeSelector,
+          and lists the nodes of that group that are not Ready.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: spec defines the desired state of GPUNodePolicy
+            properties:
+              labels:
+                additionalProperties:
+                  type: string
+                description: |-
+                  labels are added to every selected node while this policy exists,
+                  and removed when the policy is deleted.
+                maxProperties: 20
+                minProperties: 1
+                type: object
+              nodeSelector:
+                additionalProperties:
+                  type: string
+                description: |-
+                  nodeSelector selects the nodes this policy manages. A node is selected
+                  when every label here is present on it with the same value.
+                maxProperties: 10
+                minProperties: 1
+                type: object
+              taints:
+                description: |-
+                  taints are added to every selected node while this policy exists,
+                  and removed when the policy is deleted.
+                items:
+                  description: |-
+                    The node this Taint is attached to has the "effect" on
+                    any pod that does not tolerate the Taint.
+                  properties:
+                    effect:
+                      description: |-
+                        Required. The effect of the taint on pods
+                        that do not tolerate the taint.
+                        Valid effects are NoSchedule, PreferNoSchedule and NoExecute.
+                      type: string
+                    key:
+                      description: Required. The taint key to be applied to a node.
+                      type: string
+                    timeAdded:
+                      description: TimeAdded represents the time at which the taint
+                        was added.
+                      format: date-time
+                      type: string
+                    value:
+                      description: The taint value corresponding to the taint key.
+                      type: string
+                  required:
+                  - effect
+                  - key
+                  type: object
+                maxItems: 5
+                type: array
+            required:
+            - labels
+            - nodeSelector
+            type: object
+          status:
+            description: status defines the observed state of GPUNodePolicy
+            properties:
+              abnormalNodes:
+                description: abnormalNodes lists the matched nodes whose Ready condition
+                  is not True.
+                items:
+                  type: string
+                type: array
+                x-kubernetes-list-type: atomic
+              matchedNodes:
+                description: matchedNodes is the number of nodes that match spec.nodeSelector.
+                format: int32
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

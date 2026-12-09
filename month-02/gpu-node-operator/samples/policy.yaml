@@ -1,0 +1,16 @@
+# 一条策略：选中所有 GPU 节点，给它们打上两个标签和一个污点。
+# 污点 NoSchedule 的意思是：没有对应容忍的 Pod 不会再被调度到这些节点上（已经在运行的 Pod 不受影响）。
+apiVersion: ops.aiinfra.sre/v1
+kind: GPUNodePolicy
+metadata:
+  name: gpu-pool
+spec:
+  nodeSelector:
+    nvidia.com/gpu.present: "true"
+  labels:
+    pool: ai
+    aiinfra.sre/gpu-node: "true"
+  taints:
+  - key: aiinfra.sre/gpu
+    value: dedicated
+    effect: NoSchedule

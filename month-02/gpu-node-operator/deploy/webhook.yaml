@@ -1,0 +1,28 @@
+# 告诉 API server：哪些 Pod 的创建/更新要先问过我们的 Webhook。
+# caBundle 那一行由 hack/gen-webhook-cert.sh 填入，不要手工修改。
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: gpu-node-operator-pod-policy
+webhooks:
+- name: vpod.aiinfra.sre
+  admissionReviewVersions: ["v1"]
+  sideEffects: None
+  # Webhook 不可达时拒绝请求（fail）。宁可让创建失败，也不要让不合规矩的 Pod 混进来。
+  failurePolicy: Fail
+  rules:
+  - apiGroups: [""]
+    apiVersions: ["v1"]
+    operations: ["CREATE", "UPDATE"]
+    resources: ["pods"]
+  # 只检查带这个标签的命名空间，其他命名空间不受影响。
+  namespaceSelector:
+    matchLabels:
+      aiinfra.sre/gpu-policy: enabled
+  clientConfig:
+    service:
+      name: gpu-node-operator-webhook
+      namespace: gpu-ops
+      port: 443
+      path: /validate--v1-pod
+    caBundle: REPLACE_WITH_CA_BUNDLE

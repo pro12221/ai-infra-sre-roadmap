@@ -1,0 +1,58 @@
+# 两个副本。同时只有一个在调谐（Leader），另一个在待命。
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gpu-node-operator
+  namespace: gpu-ops
+  labels:
+    app.kubernetes.io/name: gpu-node-operator
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: gpu-node-operator
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: gpu-node-operator
+    spec:
+      serviceAccountName: gpu-node-operator
+      # 镜像是直接导入节点 containerd 的，仓库里没有，所以不在镜像不存在时去拉取。
+      containers:
+      - name: manager
+        image: gpu-node-operator:v0.1.0
+        imagePullPolicy: IfNotPresent
+        args:
+        - --leader-elect
+        - --webhook-cert-path=/tmp/webhook-cert
+        ports:
+        - name: webhook
+          containerPort: 9443
+        - name: health
+          containerPort: 8081
+        # 就绪探针：/readyz 通了才把 Pod 加进 Service 的后端。
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: health
+          initialDelaySeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: health
+          initialDelaySeconds: 15
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 500m
+            memory: 128Mi
+        volumeMounts:
+        - name: webhook-cert
+          mountPath: /tmp/webhook-cert
+          readOnly: true
+      volumes:
+      - name: webhook-cert
+        secret:
+          secretName: gpu-node-operator-webhook-cert

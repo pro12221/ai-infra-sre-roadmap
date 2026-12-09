@@ -157,8 +157,8 @@ Go 的基础语法已经掌握，所以第 1 个月直接从并发、接口和�
 
 **实操任务**
 
-1. 备份 etcd，删掉一个 Deployment，再用备份恢复它。（UK8S 的 etcd 由云厂商托管，登录不了 Master，这个实验在本机 WSL 的 kind 集群里做，具体做法到这个月再定。）
-2. 用 kubeadm 把集群升到高一个次版本，记录每一步和回滚方法。（同样在本机的 kind 集群里做。UK8S 的集群版本写在 Terraform 配置里，不要在控制台单独升级，否则 Terraform 的记录会和实际对不上。）
+1. 备份 etcd，删掉一个 Deployment，再用备份恢复它。（备份在 UK8S 上做：用 `kubectl exec` 进入 etcd 的 Pod 执行备份命令，再把备份文件复制到集群外。恢复会重启整个集群的控制面，所以在本机 WSL 的 kind 临时集群里做。做法见 `month-02/教学文档.md` 模块 1。）
+2. 用 kubeadm 把集群升到高一个次版本，记录每一步和回滚方法。（在本机 WSL 的 kind 临时集群里做；不要在 UK8S 上升级，也不要在控制台单独改动集群版本。做法见 `month-02/教学文档.md` 模块 2。）
 3. 阅读 NVIDIA device plugin 的源码，梳理注册、上报资源和分配设备的流程。
 4. 【Go】写一个小 Operator：给带特定标签的节点打补丁，节点异常时发出事件；带 Leader Election；有单元测试。
 5. 【Go】写一个准入 Webhook，拒绝没有设置 GPU 资源限制的 Pod。

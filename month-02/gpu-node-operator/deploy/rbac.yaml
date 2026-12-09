@@ -1,0 +1,56 @@
+# Operator 运行时需要的权限。只给“调谐用得到”的动词：节点只能 patch，不能 update 或 delete。
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: gpu-node-operator
+rules:
+- apiGroups: ["ops.aiinfra.sre"]
+  resources: ["gpunodepolicies"]
+  verbs: ["get", "list", "watch", "update", "patch"]
+- apiGroups: ["ops.aiinfra.sre"]
+  resources: ["gpunodepolicies/status"]
+  verbs: ["get", "update", "patch"]
+- apiGroups: [""]
+  resources: ["nodes"]
+  verbs: ["get", "list", "watch", "patch"]
+- apiGroups: [""]
+  resources: ["events"]
+  verbs: ["create", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: gpu-node-operator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: gpu-node-operator
+subjects:
+- kind: ServiceAccount
+  name: gpu-node-operator
+  namespace: gpu-ops
+---
+# Leader Election 只在自己的命名空间里读写 Lease，所以用 Role 而不是 ClusterRole。
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: gpu-node-operator-leader-election
+  namespace: gpu-ops
+rules:
+- apiGroups: ["coordination.k8s.io"]
+  resources: ["leases"]
+  verbs: ["get", "create", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: gpu-node-operator-leader-election
+  namespace: gpu-ops
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: gpu-node-operator-leader-election
+subjects:
+- kind: ServiceAccount
+  name: gpu-node-operator
+  namespace: gpu-ops

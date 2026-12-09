@@ -1,0 +1,7 @@
+# Operator 自己所在的命名空间。
+# 注意：这里故意不打 aiinfra.sre/gpu-policy=enabled 标签。如果打了，Operator 的 Pod 也要经过它自己的
+# Webhook；一旦两个副本都挂了，新 Pod 因为 Webhook 不可达被拒绝（failurePolicy: Fail），Operator 就再也起不来。
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gpu-ops

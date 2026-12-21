@@ -1,0 +1,3 @@
+node pci uuid model driver MiB
+k8s-gpu-01 0000:00:03.0 GPU-lab01 Tesla V100-PCIE-16GB 580.196.07 16384
+MATCH inventory only

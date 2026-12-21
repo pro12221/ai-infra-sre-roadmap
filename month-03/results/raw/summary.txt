@@ -1,0 +1,21 @@
+idle samples 7
+power_W min/mean/max (34.99, 35.22, 35.65) missing 0
+temp_C min/mean/max (35.0, 35.0, 35.0) missing 0
+sm_MHz min/mean/max (1245.0, 1245.0, 1245.0) missing 0
+used_MiB min/mean/max (0.0, 0.0, 0.0) missing 0
+util_pct min/mean/max (0.0, 0.0, 0.0) missing 0
+first total_ms 4721.845 ms_per_op 4.6112
+first samples 18
+power_W min/mean/max (85.17, 143.89, 149.8) missing 0
+temp_C min/mean/max (36.0, 40.78, 43.0) missing 0
+sm_MHz min/mean/max (1245.0, 1372.06, 1380.0) missing 0
+used_MiB min/mean/max (396.0, 396.0, 396.0) missing 0
+util_pct min/mean/max (32.0, 92.11, 100.0) missing 0
+retest total_ms 4716.808 ms_per_op 4.6063
+retest samples 18
+power_W min/mean/max (115.77, 144.92, 151.0) missing 0
+temp_C min/mean/max (39.0, 42.61, 44.0) missing 0
+sm_MHz min/mean/max (1372.0, 1379.56, 1380.0) missing 0
+used_MiB min/mean/max (396.0, 396.0, 396.0) missing 0
+util_pct min/mean/max (82.0, 96.06, 100.0) missing 0
+change_pct -0.11

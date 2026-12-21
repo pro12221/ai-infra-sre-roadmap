@@ -1,0 +1,12 @@
+test_collection (test_check.Inventory) ... ok
+test_duplicate (test_check.Inventory) ... ok
+test_match (test_check.Inventory) ... ok
+test_missing (test_check.Inventory) ... ok
+test_unbound (test_check.Inventory) ... ok
+test_unknown (test_check.Inventory) ... ok
+test_version (test_check.Inventory) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.258s
+
+OK

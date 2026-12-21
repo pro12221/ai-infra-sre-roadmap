@@ -37,7 +37,9 @@
 
 **术语解释的标准**：每个 AI、GPU、K8s 术语第一次出现时，必须包含三件事：用一句日常语言说它是什么；它解决什么问题或为什么存在；如果不用它或理解错了它，会出什么具体问题。不允许只给名词加一句定义就跳过。如果本月内容涉及用户可能没接触过的前置概念，用一段“前置知识补丁”简要补上。
 
-**代码和命令**：只给最小可运行片段。每段后面写两句：“这段在验证什么”和“运行后应该看到什么”。标注每条命令是在 GPU 节点上运行，还是在用户本机运行（用户本机是 Windows PowerShell）。
+**代码和命令**：只给最小可运行片段。每段后面写两句：“这段在验证什么”和“运行后应该看到什么”。每条命令都要标明执行位置和 Shell。
+
+**全课程终端规范**：全部 18 个月的教学文档、实验步骤、脚本示例和验收说明均不涉及 Windows、PowerShell 或 WSL。用户本机统一使用 macOS 终端（zsh），远程 Linux 节点统一使用 Bash。分别使用 `zsh` 和 `bash` 代码块，路径用 `/`，Python 命令用 `python3`。复用旧讲义时先转换命令、路径、环境变量和退出码写法，再按目标环境验证。
 
 **自检问题**：每个模块末尾给 3 道题：1 道概念辨析，1 道场景应用，1 道“理解错了会怎么误判”的反向题。每道题都附参考答案和评分点，不要留空等用户回答。
 
@@ -53,11 +55,11 @@
 
 ### 实验环境（2026-12-07 由用户指定，2026-12-10 按实际集群更正）
 
-- K8s 实验环境是 UCloud UK8S 托管集群 `k8s136`（v1.36.7）：3 个托管的 Master 加 1 个 GPU 节点 `k8s136-worker-1`（Tesla V100S 32GB，10 核 CPU，62 GB 内存，Ubuntu 22.04.5，Python 3.10）。集群已经存在，不需要再创建。原来用 Terraform 创建集群的代码已经从仓库里删除，`D:\ai-infra-sre\tf` 下只剩本地的密钥文件，不要提交它。
-- 集群的 APIServer 只在集群内网可达。`kubectl`、`helm`、`ctr`、`crictl` 等命令在 GPU 节点上执行（SSH 登录，kubeconfig 在节点的 `~/.kube/config`）。用户本机负责编辑文件、编译 Go 程序和用 scp 传文件。节点上没有 Go 和 Docker：Go 程序在本机交叉编译（`GOOS=linux`）后传上去；镜像在本机 WSL 里构建，`docker save` 导出后传到节点，用 `ctr -n k8s.io images import` 导入。
+- K8s 实验环境是 UCloud UK8S 托管集群 `k8s136`（v1.36.7）：3 个托管的 Master 加 1 个 GPU 节点 `k8s136-worker-1`（Tesla V100S 32GB，10 核 CPU，62 GB 内存，Ubuntu 22.04.5，Python 3.10）。集群已经存在，不需要再创建。原来用 Terraform 创建集群的代码已经从仓库里删除，不要提交本地密钥文件。
+- 集群的 APIServer 只在集群内网可达。`kubectl`、`helm`、`ctr`、`crictl` 等命令在 GPU 节点上执行（SSH 登录，kubeconfig 在节点的 `~/.kube/config`）。用户本机负责编辑文件、编译 Go 程序和用 scp 传文件。节点上没有 Go 和 Docker：Go 程序在本机交叉编译（`GOOS=linux`）后传上去；镜像在本机按目标节点架构（当前为 `linux/amd64`）构建，`docker save` 导出后传到节点，用 `ctr -n k8s.io images import` 导入。
 - GPU 节点没有污点，Pod 不需要写容忍。驱动和 NVIDIA 设备插件（DaemonSet `nvidia-device-plugin-daemonset`，v0.20.2）集群里已经自带。
 - 控制面的 Pod（etcd、kube-apiserver 等）在 GPU 节点上用 kubectl 能看到，可以用 `kubectl exec` 进入执行命令。etcd 备份可以在真实集群上做。
-- 会中断集群的操作（恢复 etcd、kubeadm 升级和回滚、抢占、驱逐）不要在 UK8S 上做，放在本机 WSL 的 kind 临时集群里做，用完删除。WSL 默认的 kubectl 配置指向一个远程集群，操作 kind 时必须显式指定另外的 kubeconfig。
+- 会中断集群的操作（恢复 etcd、kubeadm 升级和回滚、抢占、驱逐）不要在 UK8S 上做，放在本机的 kind 临时集群里做，用完删除。为避免误操作远程集群，操作 kind 时必须显式指定独立的 kubeconfig。
 - 这个集群上 NodePort 类型的 Service 实测不通（分配了端口，但节点上没有转发规则）；没有 StorageClass，没有 IngressClass。用到这些功能的实验，在文档里说明做不了。
 - 集群上运行着用户的 vLLM 推理服务（`default` 命名空间）和监控组件（`monitoring` 命名空间）。实验资源放在单独的测试命名空间里，做完删除。不要改动现有 vLLM、监控和设备插件。独立实验集群中的系统组件变更先备份，做完立即恢复并复验。
 - 镜像来源必须是国内能访问的：Docker Hub 的镜像加前缀 `docker.m.daocloud.io/`；`registry.k8s.io` 的镜像加前缀 `k8s.m.daocloud.io/`，或者用 UCloud 的 `uhub.service.ucloud.cn`；`quay.io`、`ghcr.io`、`nvcr.io`、`get.helm.sh`、`dl.k8s.io` 可以直连；`raw.githubusercontent.com` 不通，不用 `curl ... | bash` 式的安装脚本。写进文档前在 GPU 节点上逐个核对镜像是否存在、有没有 amd64 版本。

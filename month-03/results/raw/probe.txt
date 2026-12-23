@@ -1,3 +1,0 @@
-{"id": "probe", "epoch": 1797843932.628091, "python": "3.10.22", "card": "GPU-lab01, 00000000:00:03.0, Tesla V100-PCIE-16GB", "sm": "70", "cupy": "13.4.1", "numpy": "1.26.4", "cudart": 12040, "cupy_build_runtime": 12080, "driver": 13000, "cgroup": "0::/month03/m03-probe"}
-{"loaded": ["/deps/nvidia/cublas/lib/libcublas.so.12", "/deps/nvidia/cublas/lib/libcublasLt.so.12", "/deps/nvidia/cuda_runtime/lib/libcudart.so.12", "/usr/lib/x86_64-linux-gnu/libcuda.so.580.196.07"]}
-warmup_result 3072.0

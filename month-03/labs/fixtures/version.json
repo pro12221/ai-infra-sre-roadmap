@@ -1,1 +1,0 @@
-{"node":"replay","pci":["0000:00:03.0"],"cards":[{"bus":"00000000:00:03.0","uuid":"GPU-lab01","name":"Tesla V100-PCIE-16GB","driver":"580.178.04","mib":16384}]}
